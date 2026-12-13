@@ -48,7 +48,6 @@ TRAIN_STATS_PATH: Final[Path] = ROOT / "registry" / "train_stats.json"
 # ---------------------------------------------------------------------------
 
 
-
 def data_quality_checks(df: pd.DataFrame) -> None:
     """
     Valide la qualité minimale du DataFrame d'entrée.
@@ -80,12 +79,10 @@ def data_quality_checks(df: pd.DataFrame) -> None:
         "churn",
     }
 
-
     # Vérification de la présence de toutes les colonnes attendues
     missing = expected - set(df.columns)
     if missing:
         raise ValueError(f"Colonnes manquantes dans le dataset : {missing}")
-
 
     # Taux de valeurs manquantes (en proportion)
     null_rate = df.isna().mean().to_dict()
@@ -96,25 +93,21 @@ def data_quality_checks(df: pd.DataFrame) -> None:
             f"{too_null}"
         )
 
-
     # Vérification du type numérique pour les variables quantitatives
     if not pd.api.types.is_numeric_dtype(df["tenure_months"]):
         raise ValueError("La colonne 'tenure_months' doit être numérique.")
 
-
     if not pd.api.types.is_numeric_dtype(df["num_complaints"]):
         raise ValueError("La colonne 'num_complaints' doit être numérique.")
 
-
     if not pd.api.types.is_numeric_dtype(df["avg_session_minutes"]):
-        raise ValueError("La colonne 'avg_session_minutes' doit être numérique.")
-
+        raise ValueError(
+            "La colonne 'avg_session_minutes' doit être numérique.")
 
 
 # ---------------------------------------------------------------------------
 # Fonctions utilitaires
 # ---------------------------------------------------------------------------
-
 
 
 def clean_raw_data(df: pd.DataFrame) -> pd.DataFrame:
@@ -141,9 +134,7 @@ def clean_raw_data(df: pd.DataFrame) -> pd.DataFrame:
     """
     df = df.copy()
 
-
     df["avg_session_minutes"] = df["avg_session_minutes"].clip(lower=0.0)
-
 
     df["plan_type"] = (
         df["plan_type"]
@@ -152,7 +143,6 @@ def clean_raw_data(df: pd.DataFrame) -> pd.DataFrame:
         .str.strip()
     )
 
-
     df["region"] = (
         df["region"]
         .astype(str)
@@ -160,9 +150,7 @@ def clean_raw_data(df: pd.DataFrame) -> pd.DataFrame:
         .str.strip()
     )
 
-
     return df
-
 
 
 def compute_numeric_stats(
@@ -197,26 +185,21 @@ def compute_numeric_stats(
     """
     stats: dict[str, dict[str, float]] = {}
 
-
     for col in numeric_cols:
         mean_value = float(df[col].mean())
         std_value = float(df[col].std(ddof=1) or 1.0)
-
 
         stats[col] = {
             "mean": mean_value,
             "std": std_value,
         }
 
-
     return stats
-
 
 
 # ---------------------------------------------------------------------------
 # Point d'entrée script
 # ---------------------------------------------------------------------------
-
 
 
 def main() -> None:
@@ -226,7 +209,6 @@ def main() -> None:
             "Exécutez d'abord le script de génération."
         )
 
-
     # Preserve the region code "NA".
     df_raw = pd.read_csv(
         RAW_PATH,
@@ -234,17 +216,14 @@ def main() -> None:
         na_values=[""],
     )
 
-
     df_clean = clean_raw_data(df_raw)
     data_quality_checks(df_clean)
-
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     df_clean.to_csv(PROCESSED_PATH, index=False)
 
-
     print(f"[OK] Fichier prétraité généré : {PROCESSED_PATH}")
-
+    print("[INFO] Préparation des données en cours")
 
 
 if __name__ == "__main__":
